@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+</head>
+<body>
+<main class="shell admin-shell">
+    <section class="hero">
+        <div>
+            <p class="eyebrow">Configuration</p>
+            <h1>Projects and Services</h1>
+            <p class="subtitle">Store project ownership and service health targets in PostgreSQL instead of editing YAML.</p>
+        </div>
+        <div class="summary">
+            <div class="metric">
+                <span class="metric-label">Projects</span>
+                <strong th:text="${projects.size()}">0</strong>
+            </div>
+            <div class="metric">
+                <span class="metric-label">Dashboard</span>
+                <strong><a class="text-link" th:href="@{/}">Open</a></strong>
+            </div>
+        </div>
+    </section>
+
+    <p class="flash" th:if="${message}" th:text="${message}">Saved</p>
+
+    <section class="admin-grid">
+        <section class="card admin-form">
+            <h2 th:text="${projectEditing != null ? 'Edit project' : 'Create project'}">Create project</h2>
+            <form th:object="${projectForm}" th:action="${projectEditing != null} ? @{'/admin/projects/' + ${projectEditing.id}} : @{/admin/projects}" method="post">
+                <label>Name</label>
+                <input type="text" th:field="*{name}" placeholder="API Platform">
+                <label>Description</label>
+                <textarea th:field="*{description}" rows="3" placeholder="What this project covers"></textarea>
+                <label>Environment</label>
+                <input type="text" th:field="*{environment}" placeholder="LOCAL">
+                <div class="button-row">
+                    <button type="submit" th:text="${projectEditing != null ? 'Update project' : 'Create project'}">Create project</button>
+                    <a class="ghost-button" th:if="${projectEditing != null}" th:href="@{/admin}">Cancel</a>
+                </div>
+            </form>
+        </section>
+
+        <section class="card admin-form">
+            <h2 th:text="${serviceEditing != null ? 'Edit service' : 'Create service'}">Create service</h2>
+            <form th:object="${serviceForm}" th:action="${serviceEditing != null} ? @{'/admin/services/' + ${serviceEditing.id}} : @{/admin/services}" method="post">
+                <label>Project</label>
+                <select th:field="*{projectId}">
+                    <option th:each="project : ${projects}" th:value="${project.id}" th:text="${project.name}">Project</option>
+                </select>
+                <label>Service name</label>
+                <input type="text" th:field="*{name}" placeholder="Payment Service">
+                <label>Base URL</label>
+                <input type="text" th:field="*{baseUrl}" placeholder="http://localhost:8088">
+                <label>Health path</label>
+                <input type="text" th:field="*{healthPath}" placeholder="/actuator/health">
+                <label class="checkbox">
+                    <input type="checkbox" th:field="*{active}">
+                    <span>Monitor this service</span>
+                </label>
+                <div class="button-row">
+                    <button type="submit" th:text="${serviceEditing != null ? 'Update service' : 'Create service'}">Create service</button>
+                    <a class="ghost-button" th:if="${serviceEditing != null}" th:href="@{/admin}">Cancel</a>
+                </div>
+            </form>
+        </section>
+    </section>
+
+    <section class="grid project-grid">
+        <article class="card" th:each="project : ${projects}">
+            <div class="card-head">
+                <div>
+                    <h2 th:text="${project.name}">Project</h2>
+                    <p th:text="${project.environment}">LOCAL</p>
+                </div>
+                <a class="text-link" th:href="@{'/admin/projects/' + ${project.id} + '/edit'}">Edit</a>
+            </div>
+            <p class="message" th:text="${project.description}">Description</p>
+            <div class="service-list" th:if="${!project.services.isEmpty()}">
+                <div class="service-row" th:each="service : ${project.services}">
+                    <div>
+                        <strong th:text="${service.name}">Service</strong>
+                        <p th:text="${service.healthUrl}">http://localhost:8080/actuator/health</p>
+                    </div>
+                    <div class="service-actions">
+                        <a class="text-link" th:href="@{'/admin/services/' + ${service.id} + '/edit'}">Edit</a>
+                        <form th:action="@{'/admin/services/' + ${service.id} + '/delete'}" method="post">
+                            <button class="delete-button" type="submit">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <p class="message" th:if="${project.services.isEmpty()}">No services yet.</p>
+            <form th:action="@{'/admin/projects/' + ${project.id} + '/delete'}" method="post">
+                <button class="delete-button" type="submit">Delete project</button>
+            </form>
+        </article>
+    </section>
+</main>
+</body>
+</html>

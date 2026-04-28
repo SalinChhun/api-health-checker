@@ -1,0 +1,33 @@
+server:
+  port: 8082
+spring:
+  application:
+    name: api-health-dashboard
+#  datasource:
+#    url: jdbc:postgresql://localhost:5432/api_health_check
+#    username: postgres
+#    password: Today@123
+  datasource:
+    url: jdbc:postgresql://ep-bitter-sunset-amo14z0p-pooler.c-5.us-east-1.aws.neon.tech:5432/api-health-check?sslmode=require
+    username: neondb_owner
+    password: npg_EAvognUS17LH
+  sql:
+    init:
+      mode: always
+      continue-on-error: true
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+dashboard:
+  timeout: 3s
+  refresh-interval: 30s

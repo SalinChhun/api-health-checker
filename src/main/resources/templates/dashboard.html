@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Health Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+</head>
+<body th:attr="data-refresh-ms=${snapshot.refreshIntervalMs}">
+<main class="shell">
+    <section class="hero">
+        <div>
+            <p class="eyebrow">Microservice visibility</p>
+            <h1>API Health Dashboard</h1>
+            <p class="subtitle">Live actuator status across the services your team depends on.</p>
+        </div>
+        <div class="summary">
+            <div class="metric">
+                <span class="metric-label">Healthy</span>
+                <strong id="healthy-count" th:text="${snapshot.upServices}">0</strong>
+            </div>
+            <div class="metric">
+                <span class="metric-label">Issues</span>
+                <strong id="down-count" th:text="${snapshot.downServices}">0</strong>
+            </div>
+            <div class="metric">
+                <span class="metric-label">Checked</span>
+                <strong id="generated-at" th:text="${#temporals.format(snapshot.generatedAt, 'HH:mm:ss')}">--:--:--</strong>
+            </div>
+        </div>
+    </section>
+
+    <section class="toolbar">
+        <p><span id="total-count" th:text="${snapshot.totalServices}">0</span> services monitored</p>
+        <div class="toolbar-actions">
+            <a class="ghost-button" th:href="@{/admin}">Manage services</a>
+            <button id="refresh-button" type="button">Refresh now</button>
+        </div>
+    </section>
+
+    <section id="service-grid">
+        <section class="project-section" th:each="project : ${snapshot.projects}">
+            <div class="project-header">
+                <h2 th:text="${project.projectName}">API Platform</h2>
+            </div>
+            <div class="grid">
+                <article class="card" th:each="service : ${project.services}" th:classappend="${service.up} ? ' up' : ' down'">
+                    <div class="card-head">
+                        <div>
+                            <h3 th:text="${service.name}">Service name</h3>
+                            <p th:text="${service.url}">http://service/actuator/health</p>
+                        </div>
+                        <span class="badge" th:text="${service.status}">UP</span>
+                    </div>
+                    <dl class="details">
+                        <div>
+                            <dt>HTTP</dt>
+                            <dd th:text="${service.httpStatus > 0 ? service.httpStatus : 'n/a'}">200</dd>
+                        </div>
+                        <div>
+                            <dt>Latency</dt>
+                            <dd><span th:text="${service.responseTimeMs}">42</span> ms</dd>
+                        </div>
+                        <div>
+                            <dt>Checked</dt>
+                            <dd th:text="${#temporals.format(service.checkedAt, 'HH:mm:ss')}">--:--:--</dd>
+                        </div>
+                    </dl>
+                    <p class="message" th:text="${service.details}">Actuator responded</p>
+                </article>
+            </div>
+        </section>
+    </section>
+</main>
+<script th:src="@{/js/dashboard.js}"></script>
+</body>
+</html>
