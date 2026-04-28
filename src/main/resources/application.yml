@@ -31,3 +31,4 @@ management:
 dashboard:
   timeout: 3s
   refresh-interval: 30s
+  visible-environments: ${DASHBOARD_VISIBLE_ENVIRONMENTS:}

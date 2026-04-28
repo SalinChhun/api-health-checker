@@ -7,6 +7,7 @@ import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
@@ -30,6 +31,7 @@ public class HealthCheckService {
 
     public DashboardSnapshot getDashboardSnapshot() {
         List<ServiceHealthStatus> statuses = monitoredServiceRepository.findByActiveTrueOrderByProjectNameAscNameAsc().stream()
+                .filter(this::isVisibleInCurrentEnvironment)
                 .map(this::checkService)
                 .sorted(Comparator.comparing(ServiceHealthStatus::isUp)
                         .thenComparing(ServiceHealthStatus::projectName)
@@ -58,6 +60,25 @@ public class HealthCheckService {
                 statuses.size() - upServices,
                 statuses,
                 projects);
+    }
+
+    private boolean isVisibleInCurrentEnvironment(MonitoredService service) {
+        Set<String> visibleEnvironments = properties.getVisibleEnvironments().stream()
+                .map(String::trim)
+                .filter(value -> !value.isEmpty())
+                .map(String::toUpperCase)
+                .collect(Collectors.toSet());
+
+        if (visibleEnvironments.isEmpty() || visibleEnvironments.contains("ALL")) {
+            return true;
+        }
+
+        String projectEnvironment = service.getProject().getEnvironment();
+        if (projectEnvironment == null || projectEnvironment.isBlank()) {
+            return false;
+        }
+
+        return visibleEnvironments.contains(projectEnvironment.trim().toUpperCase());
     }
 
     private ServiceHealthStatus checkService(MonitoredService service) {

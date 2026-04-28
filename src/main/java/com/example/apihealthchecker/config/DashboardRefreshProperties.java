@@ -1,6 +1,8 @@
 package com.example.apihealthchecker.config;
 
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 @ConfigurationProperties(prefix = "dashboard")
@@ -8,6 +10,7 @@ public class DashboardRefreshProperties {
 
     private Duration timeout = Duration.ofSeconds(3);
     private Duration refreshInterval = Duration.ofSeconds(30);
+    private List<String> visibleEnvironments = new ArrayList<>();
 
     public Duration getTimeout() {
         return timeout;
@@ -23,5 +26,13 @@ public class DashboardRefreshProperties {
 
     public void setRefreshInterval(Duration refreshInterval) {
         this.refreshInterval = refreshInterval;
+    }
+
+    public List<String> getVisibleEnvironments() {
+        return visibleEnvironments;
+    }
+
+    public void setVisibleEnvironments(List<String> visibleEnvironments) {
+        this.visibleEnvironments = visibleEnvironments;
     }
 }
